@@ -1,0 +1,9 @@
+[workspace]
+resolver="3"
+members=['geometry-core', 'compute', 'fem', 'topology', 'implicit', 'lattice', 'meshing', 'optics', 'freecad-bridge', 'validation', 'cli']
+default-members=["cli"]
+[workspace.package]
+version="0.1.0-alpha"
+edition="2024"
+license="MIT OR Apache-2.0"
+publish=false

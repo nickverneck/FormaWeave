@@ -1,0 +1,10 @@
+[package]
+name="meshing"
+version.workspace=true
+license.workspace=true
+publish.workspace=true
+edition.workspace=true
+[dependencies]
+compute={path="../compute"}
+implicit={path="../implicit"}
+fast-surface-nets="0.2.1"

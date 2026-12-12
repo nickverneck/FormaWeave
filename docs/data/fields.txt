@@ -1,0 +1,3 @@
+n=32 lattice_sdf=5.864481ms surface_nets=2.705183ms thinning=2.150182ms faces=16824 medial_nodes=653
+n=64 lattice_sdf=19.775903ms surface_nets=12.101104ms thinning=9.708291ms faces=127568 medial_nodes=4880
+n=96 lattice_sdf=58.356857ms surface_nets=34.768903ms thinning=29.671976ms faces=421368 medial_nodes=16087

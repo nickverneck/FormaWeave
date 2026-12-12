@@ -1,0 +1,308 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+use wgpu::{util::DeviceExt, *};
+pub struct Backend {
+    device: Device,
+    queue: Queue,
+    pipe: ComputePipeline,
+    pub name: String,
+}
+impl Backend {
+    pub fn connect() -> Result<Self, String> {
+        let instance = Instance::new(&InstanceDescriptor {
+            backends: Backends::VULKAN | Backends::METAL,
+            ..Default::default()
+        });
+        let a = pollster::block_on(instance.request_adapter(&RequestAdapterOptions {
+            power_preference: PowerPreference::HighPerformance,
+            ..Default::default()
+        }))
+        .map_err(|e| e.to_string())?;
+        let info = a.get_info();
+        if info.device_type == DeviceType::Cpu {
+            return Err("software adapter".into());
+        }
+        let mut desc = DeviceDescriptor::default();
+        let available = a.limits();
+        desc.required_limits.max_storage_buffer_binding_size =
+            available.max_storage_buffer_binding_size.min(512 << 20);
+        desc.required_limits.max_buffer_size = available.max_buffer_size.min(1024 << 20);
+        let (device, queue) =
+            pollster::block_on(a.request_device(&desc)).map_err(|e| e.to_string())?;
+        let module = device.create_shader_module(ShaderModuleDescriptor {
+            label: None,
+            source: ShaderSource::Wgsl(include_str!("h8.wgsl").into()),
+        });
+        let pipe = device.create_compute_pipeline(&ComputePipelineDescriptor {
+            label: None,
+            layout: None,
+            module: &module,
+            entry_point: Some("main"),
+            compilation_options: Default::default(),
+            cache: None,
+        });
+        Ok(Self {
+            device,
+            queue,
+            pipe,
+            name: format!("{} {:?}", info.name, info.backend),
+        })
+    }
+    pub fn capacity(&self) -> (usize, usize) {
+        let limits = self.device.limits();
+        (
+            limits.max_storage_buffer_binding_size as usize,
+            limits.max_buffer_size as usize,
+        )
+    }
+    pub fn apply(
+        &self,
+        n: [usize; 3],
+        u: &[f64],
+        e: &[f64],
+        k: &[f64],
+        runs: usize,
+    ) -> (Vec<f32>, f64) {
+        let d = &self.device;
+        let init = |v: &[f64]| {
+            d.create_buffer_init(&util::BufferInitDescriptor {
+                label: None,
+                contents: bytemuck::cast_slice(&v.iter().map(|a| *a as f32).collect::<Vec<_>>()),
+                usage: BufferUsages::STORAGE,
+            })
+        };
+        let sz = u.len() as u64 * 4;
+        let empty = |usage| {
+            d.create_buffer(&BufferDescriptor {
+                label: None,
+                size: sz,
+                usage,
+                mapped_at_creation: false,
+            })
+        };
+        let bufs = [
+            init(u),
+            init(e),
+            init(k),
+            empty(BufferUsages::STORAGE | BufferUsages::COPY_SRC),
+            d.create_buffer_init(&util::BufferInitDescriptor {
+                label: None,
+                contents: bytemuck::cast_slice(&[n[0] as u32, n[1] as u32, n[2] as u32, 0]),
+                usage: BufferUsages::UNIFORM,
+            }),
+        ];
+        let staging = empty(BufferUsages::COPY_DST | BufferUsages::MAP_READ);
+        let bind = d.create_bind_group(&BindGroupDescriptor {
+            label: None,
+            layout: &self.pipe.get_bind_group_layout(0),
+            entries: &bufs
+                .iter()
+                .enumerate()
+                .map(|(i, b)| BindGroupEntry {
+                    binding: i as u32,
+                    resource: b.as_entire_binding(),
+                })
+                .collect::<Vec<_>>(),
+        });
+        let go = |reps| {
+            let mut enc = d.create_command_encoder(&Default::default());
+            {
+                let mut pass = enc.begin_compute_pass(&Default::default());
+                pass.set_pipeline(&self.pipe);
+                pass.set_bind_group(0, &bind, &[]);
+                for _ in 0..reps {
+                    pass.dispatch_workgroups((u.len() as u32 / 3).div_ceil(128), 1, 1)
+                }
+            }
+            enc.copy_buffer_to_buffer(&bufs[3], 0, &staging, 0, sz);
+            self.queue.submit([enc.finish()]);
+            d.poll(PollType::Wait).unwrap();
+        };
+        go(1);
+        let start = std::time::Instant::now();
+        go(runs);
+        let dt = start.elapsed().as_secs_f64() / runs as f64;
+        staging.slice(..).map_async(MapMode::Read, |r| r.unwrap());
+        d.poll(PollType::Wait).unwrap();
+        let data = bytemuck::cast_slice(&staging.slice(..).get_mapped_range()).to_vec();
+        (data, dt)
+    }
+}
+
+pub struct ResidentResult {
+    pub displacement: Vec<f32>,
+    pub cells: Vec<[f32; 4]>,
+    pub stats: Vec<[f32; 6]>,
+}
+impl Backend {
+    /// Structured cantilever benchmark with two or more independent load vectors.
+    /// Fixed x=0, half volume, beta=2. No host round trips between outer updates.
+    pub fn resident(
+        &self,
+        n: [usize; 3],
+        k: &[f64],
+        loads: &[Vec<f64>],
+        cg: usize,
+        updates: usize,
+    ) -> ResidentResult {
+        let d = &self.device;
+        let rhs = loads.len();
+        let count = n.iter().product::<usize>();
+        let nd = n.map(|i| i + 1).iter().product::<usize>() * 3;
+        assert!(count > 0 && rhs > 0 && k.len() == 576 && loads.iter().all(|v| v.len() == nd));
+        let module = d.create_shader_module(ShaderModuleDescriptor {
+            label: None,
+            source: ShaderSource::Wgsl(include_str!("resident.wgsl").into()),
+        });
+        let data: Vec<_> = loads
+            .iter()
+            .flatten()
+            .flat_map(|&x| [0., 0., 0., 0., 0., x as f32])
+            .collect();
+        let weights = vec![[0.5f32, 0., 0., 0.]; count];
+        let ke: Vec<_> = k.iter().map(|x| *x as f32).collect();
+        let control = vec![[0f32; 6]; rhs];
+        let dims = [n[0] as u32, n[1] as u32, n[2] as u32, rhs as u32];
+        let storage = BufferUsages::STORAGE | BufferUsages::COPY_SRC;
+        let init = |contents: &[u8], usage| {
+            d.create_buffer_init(&util::BufferInitDescriptor {
+                label: None,
+                contents,
+                usage,
+            })
+        };
+        let bufs = [
+            init(bytemuck::cast_slice(&data), storage),
+            init(bytemuck::cast_slice(&weights), storage),
+            init(bytemuck::cast_slice(&ke), storage),
+            init(bytemuck::cast_slice(&control), storage),
+            init(bytemuck::cast_slice(&dims), BufferUsages::UNIFORM),
+        ];
+        let size = bufs[0].size() + bufs[1].size() + bufs[3].size();
+        let read = d.create_buffer(&BufferDescriptor {
+            label: None,
+            size,
+            usage: BufferUsages::MAP_READ | BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let layout = d.create_bind_group_layout(&BindGroupLayoutDescriptor {
+            label: None,
+            entries: &(0..5)
+                .map(|binding| BindGroupLayoutEntry {
+                    binding,
+                    visibility: ShaderStages::COMPUTE,
+                    ty: BindingType::Buffer {
+                        ty: if binding == 4 {
+                            BufferBindingType::Uniform
+                        } else {
+                            BufferBindingType::Storage {
+                                read_only: binding == 2,
+                            }
+                        },
+                        has_dynamic_offset: false,
+                        min_binding_size: None,
+                    },
+                    count: None,
+                })
+                .collect::<Vec<_>>(),
+        });
+        let pl = d.create_pipeline_layout(&PipelineLayoutDescriptor {
+            label: None,
+            bind_group_layouts: &[&layout],
+            push_constant_ranges: &[],
+        });
+        let pipes: Vec<_> = (0..12)
+            .map(|i| {
+                d.create_compute_pipeline(&ComputePipelineDescriptor {
+                    label: None,
+                    layout: Some(&pl),
+                    module: &module,
+                    entry_point: Some("main"),
+                    compilation_options: PipelineCompilationOptions {
+                        constants: &[("stage", i as f64)],
+                        ..Default::default()
+                    },
+                    cache: None,
+                })
+            })
+            .collect();
+        let bind = d.create_bind_group(&BindGroupDescriptor {
+            label: None,
+            layout: &layout,
+            entries: &bufs
+                .iter()
+                .enumerate()
+                .map(|(i, b)| BindGroupEntry {
+                    binding: i as u32,
+                    resource: b.as_entire_binding(),
+                })
+                .collect::<Vec<_>>(),
+        });
+        let mut enc = d.create_command_encoder(&Default::default());
+        {
+            let mut pass = enc.begin_compute_pass(&Default::default());
+            pass.set_bind_group(0, &bind, &[]);
+            let mut run = |i: usize| {
+                pass.set_pipeline(&pipes[i]);
+                let nx = match i {
+                    2 | 4 | 6 | 10 => 1,
+                    1..=7 => (nd / 3).div_ceil(128),
+                    _ => count.div_ceil(128),
+                };
+                pass.dispatch_workgroups(
+                    nx as u32,
+                    if (1..=7).contains(&i) { rhs as u32 } else { 1 },
+                    1,
+                )
+            };
+            for step in 0..=updates {
+                for i in [0, 1, 2, 7] {
+                    run(i)
+                }
+                for _ in 0..cg {
+                    for i in 3..=7 {
+                        run(i)
+                    }
+                }
+                run(8);
+                run(9);
+                if step < updates {
+                    run(10);
+                    run(11)
+                }
+            }
+        }
+        let mut cursor = 0;
+        for i in [0, 1, 3] {
+            enc.copy_buffer_to_buffer(&bufs[i], 0, &read, cursor, bufs[i].size());
+            cursor += bufs[i].size()
+        }
+        self.queue.submit([enc.finish()]);
+        let (tx, rx) = std::sync::mpsc::sync_channel(1);
+        read.slice(..).map_async(MapMode::Read, move |r| {
+            let _ = tx.send(r);
+        });
+        // Large jobs may exceed a single backend wait interval.
+        loop {
+            d.poll(PollType::Poll).unwrap();
+            match rx.recv_timeout(std::time::Duration::from_millis(2)) {
+                Ok(r) => {
+                    r.expect("resident result map");
+                    break;
+                }
+                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => continue,
+                Err(_) => panic!("device callback lost"),
+            }
+        }
+        let bytes = read.slice(..).get_mapped_range();
+        let (dofs, tail) = bytes.split_at(data.len() * 4);
+        let (cells, stats) = tail.split_at(weights.len() * 16);
+        ResidentResult {
+            displacement: bytemuck::cast_slice::<u8, f32>(dofs)
+                .chunks_exact(6)
+                .map(|v| v[0])
+                .collect(),
+            cells: bytemuck::cast_slice(cells).to_vec(),
+            stats: bytemuck::cast_slice(stats).to_vec(),
+        }
+    }
+}

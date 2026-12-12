@@ -1,0 +1,8 @@
+[package]
+name="geometry-core"
+version.workspace=true
+license.workspace=true
+publish.workspace=true
+edition.workspace=true
+[dependencies]
+nalgebra="0.35"

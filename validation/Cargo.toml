@@ -1,0 +1,11 @@
+[package]
+name="validation"
+version.workspace=true
+license.workspace=true
+publish.workspace=true
+edition.workspace=true
+[dependencies]
+topology={path="../topology"}
+optics={path="../optics"}
+meshing={path="../meshing"}
+lattice={path="../lattice"}

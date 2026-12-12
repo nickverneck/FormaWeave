@@ -1,0 +1,254 @@
+crate,version,declared license,crate source
+aho-corasick,1.1.5,Unlicense OR MIT,https://crates.io/crates/aho-corasick/1.1.5
+android_system_properties,0.1.6,MIT OR Apache-2.0,https://crates.io/crates/android_system_properties/0.1.6
+approx,0.5.1,Apache-2.0,https://crates.io/crates/approx/0.5.1
+ar_archive_writer,0.5.5,Apache-2.0 WITH LLVM-exception,https://crates.io/crates/ar_archive_writer/0.5.5
+arrayvec,0.7.9,MIT OR Apache-2.0,https://crates.io/crates/arrayvec/0.7.9
+ash,0.38.0+1.3.281,MIT OR Apache-2.0,https://crates.io/crates/ash/0.38.0+1.3.281
+atomic-wait,1.1.0,BSD-2-Clause,https://crates.io/crates/atomic-wait/1.1.0
+autocfg,1.5.1,Apache-2.0 OR MIT,https://crates.io/crates/autocfg/1.5.1
+bit-set,0.8.0,Apache-2.0 OR MIT,https://crates.io/crates/bit-set/0.8.0
+bit-vec,0.8.0,Apache-2.0 OR MIT,https://crates.io/crates/bit-vec/0.8.0
+bitflags,2.13.2,MIT OR Apache-2.0,https://crates.io/crates/bitflags/2.13.2
+block,0.1.6,MIT,https://crates.io/crates/block/0.1.6
+bumpalo,3.20.4,MIT OR Apache-2.0,https://crates.io/crates/bumpalo/3.20.4
+bytemuck,1.25.2,Zlib OR Apache-2.0 OR MIT,https://crates.io/crates/bytemuck/1.25.2
+bytemuck_derive,1.12.1,Zlib OR Apache-2.0 OR MIT,https://crates.io/crates/bytemuck_derive/1.12.1
+byteorder,1.5.1,Unlicense OR MIT,https://crates.io/crates/byteorder/1.5.1
+cc,1.14.0,MIT OR Apache-2.0,https://crates.io/crates/cc/1.14.0
+cfg-if,1.0.5,MIT OR Apache-2.0,https://crates.io/crates/cfg-if/1.0.5
+cfg_aliases,0.2.2,MIT,https://crates.io/crates/cfg_aliases/0.2.2
+codespan-reporting,0.12.0,Apache-2.0,https://crates.io/crates/codespan-reporting/0.12.0
+core-foundation,0.10.1,MIT OR Apache-2.0,https://crates.io/crates/core-foundation/0.10.1
+core-foundation-sys,0.8.7,MIT OR Apache-2.0,https://crates.io/crates/core-foundation-sys/0.8.7
+core-graphics-types,0.2.0,MIT OR Apache-2.0,https://crates.io/crates/core-graphics-types/0.2.0
+crossbeam,0.8.5,MIT OR Apache-2.0,https://crates.io/crates/crossbeam/0.8.5
+crossbeam-channel,0.5.17,MIT OR Apache-2.0,https://crates.io/crates/crossbeam-channel/0.5.17
+crossbeam-deque,0.8.8,MIT OR Apache-2.0,https://crates.io/crates/crossbeam-deque/0.8.8
+crossbeam-epoch,0.9.21,MIT OR Apache-2.0,https://crates.io/crates/crossbeam-epoch/0.9.21
+crossbeam-queue,0.3.14,MIT OR Apache-2.0,https://crates.io/crates/crossbeam-queue/0.3.14
+crossbeam-utils,0.8.23,MIT OR Apache-2.0,https://crates.io/crates/crossbeam-utils/0.8.23
+crunchy,0.2.4,MIT,https://crates.io/crates/crunchy/0.2.4
+defer,0.2.1,MIT/Apache-2.0,https://crates.io/crates/defer/0.2.1
+document-features,0.2.12,MIT OR Apache-2.0,https://crates.io/crates/document-features/0.2.12
+dyn-stack,0.13.2,MIT,https://crates.io/crates/dyn-stack/0.13.2
+dyn-stack-macros,0.1.3,MIT,https://crates.io/crates/dyn-stack-macros/0.1.3
+either,1.19.0,MIT OR Apache-2.0,https://crates.io/crates/either/1.19.0
+enum-as-inner,0.6.1,MIT/Apache-2.0,https://crates.io/crates/enum-as-inner/0.6.1
+equator,0.2.2,MIT,https://crates.io/crates/equator/0.2.2
+equator,0.4.2,MIT,https://crates.io/crates/equator/0.4.2
+equator,0.6.0,MIT,https://crates.io/crates/equator/0.6.0
+equator-macro,0.2.1,MIT,https://crates.io/crates/equator-macro/0.2.1
+equator-macro,0.4.2,MIT,https://crates.io/crates/equator-macro/0.4.2
+equator-macro,0.6.0,MIT,https://crates.io/crates/equator-macro/0.6.0
+equivalent,1.0.3,Apache-2.0 OR MIT,https://crates.io/crates/equivalent/1.0.3
+faer,0.24.4,MIT,https://crates.io/crates/faer/0.24.4
+faer-traits,0.24.0,MIT,https://crates.io/crates/faer-traits/0.24.0
+fast-surface-nets,0.2.1,MIT OR Apache-2.0,https://crates.io/crates/fast-surface-nets/0.2.1
+find-msvc-tools,0.1.18,MIT OR Apache-2.0,https://crates.io/crates/find-msvc-tools/0.1.18
+foldhash,0.1.5,Zlib,https://crates.io/crates/foldhash/0.1.5
+foreign-types,0.5.0,MIT/Apache-2.0,https://crates.io/crates/foreign-types/0.5.0
+foreign-types-macros,0.2.4,MIT/Apache-2.0,https://crates.io/crates/foreign-types-macros/0.2.4
+foreign-types-shared,0.3.1,MIT/Apache-2.0,https://crates.io/crates/foreign-types-shared/0.3.1
+futures-core,0.3.34,MIT OR Apache-2.0,https://crates.io/crates/futures-core/0.3.34
+futures-task,0.3.34,MIT OR Apache-2.0,https://crates.io/crates/futures-task/0.3.34
+futures-util,0.3.34,MIT OR Apache-2.0,https://crates.io/crates/futures-util/0.3.34
+gemm,0.19.0,MIT,https://crates.io/crates/gemm/0.19.0
+gemm-c32,0.19.0,MIT,https://crates.io/crates/gemm-c32/0.19.0
+gemm-c64,0.19.0,MIT,https://crates.io/crates/gemm-c64/0.19.0
+gemm-common,0.19.0,MIT,https://crates.io/crates/gemm-common/0.19.0
+gemm-f16,0.19.0,MIT,https://crates.io/crates/gemm-f16/0.19.0
+gemm-f32,0.19.0,MIT,https://crates.io/crates/gemm-f32/0.19.0
+gemm-f64,0.19.0,MIT,https://crates.io/crates/gemm-f64/0.19.0
+generativity,1.2.1,MIT OR Apache-2.0,https://crates.io/crates/generativity/1.2.1
+generator,0.8.13,MIT/Apache-2.0,https://crates.io/crates/generator/0.8.13
+getrandom,0.3.4,MIT OR Apache-2.0,https://crates.io/crates/getrandom/0.3.4
+glam,0.29.3,MIT OR Apache-2.0,https://crates.io/crates/glam/0.29.3
+glam,0.30.10,MIT OR Apache-2.0,https://crates.io/crates/glam/0.30.10
+glam,0.31.1,MIT OR Apache-2.0,https://crates.io/crates/glam/0.31.1
+glam,0.32.1,MIT OR Apache-2.0,https://crates.io/crates/glam/0.32.1
+glam,0.33.12,MIT OR Apache-2.0,https://crates.io/crates/glam/0.33.12
+gpu-alloc,0.6.2,MIT OR Apache-2.0,https://crates.io/crates/gpu-alloc/0.6.2
+gpu-alloc-types,0.3.1,MIT OR Apache-2.0,https://crates.io/crates/gpu-alloc-types/0.3.1
+gpu-descriptor,0.3.2,MIT OR Apache-2.0,https://crates.io/crates/gpu-descriptor/0.3.2
+gpu-descriptor-types,0.2.0,MIT OR Apache-2.0,https://crates.io/crates/gpu-descriptor-types/0.2.0
+half,2.7.1,MIT OR Apache-2.0,https://crates.io/crates/half/2.7.1
+hashbrown,0.15.5,MIT OR Apache-2.0,https://crates.io/crates/hashbrown/0.15.5
+hashbrown,0.17.2,MIT OR Apache-2.0,https://crates.io/crates/hashbrown/0.17.2
+heck,0.5.0,MIT OR Apache-2.0,https://crates.io/crates/heck/0.5.0
+hermit-abi,0.5.3,MIT OR Apache-2.0,https://crates.io/crates/hermit-abi/0.5.3
+hexf-parse,0.2.1,CC0-1.0,https://crates.io/crates/hexf-parse/0.2.1
+indexmap,2.15.0,Apache-2.0 OR MIT,https://crates.io/crates/indexmap/2.15.0
+interpol,0.2.1,MIT,https://crates.io/crates/interpol/0.2.1
+itoa,1.0.19,MIT OR Apache-2.0,https://crates.io/crates/itoa/1.0.19
+js-sys,0.3.107,MIT OR Apache-2.0,https://crates.io/crates/js-sys/0.3.107
+lazy_static,1.5.1,MIT OR Apache-2.0,https://crates.io/crates/lazy_static/1.5.1
+libc,0.2.191,MIT OR Apache-2.0,https://crates.io/crates/libc/0.2.191
+libloading,0.8.9,ISC,https://crates.io/crates/libloading/0.8.9
+libm,0.2.16,MIT,https://crates.io/crates/libm/0.2.16
+litrs,1.1.0,MIT OR Apache-2.0,https://crates.io/crates/litrs/1.1.0
+lock_api,0.4.14,MIT OR Apache-2.0,https://crates.io/crates/lock_api/0.4.14
+log,0.4.35,MIT OR Apache-2.0,https://crates.io/crates/log/0.4.35
+loom,0.7.3,MIT,https://crates.io/crates/loom/0.7.3
+malloc_buf,0.0.6,MIT,https://crates.io/crates/malloc_buf/0.0.6
+matchers,0.2.0,MIT,https://crates.io/crates/matchers/0.2.0
+matrixmultiply,0.3.11,MIT/Apache-2.0,https://crates.io/crates/matrixmultiply/0.3.11
+memchr,2.8.4,Unlicense OR MIT,https://crates.io/crates/memchr/2.8.4
+metal,0.32.0,MIT OR Apache-2.0,https://crates.io/crates/metal/0.32.0
+naga,26.0.0,MIT OR Apache-2.0,https://crates.io/crates/naga/26.0.0
+nalgebra,0.35.0,Apache-2.0,https://crates.io/crates/nalgebra/0.35.0
+nalgebra-macros,0.3.0,Apache-2.0,https://crates.io/crates/nalgebra-macros/0.3.0
+nano-gemm,0.2.2,MIT,https://crates.io/crates/nano-gemm/0.2.2
+nano-gemm-c32,0.2.1,MIT,https://crates.io/crates/nano-gemm-c32/0.2.1
+nano-gemm-c64,0.2.1,MIT,https://crates.io/crates/nano-gemm-c64/0.2.1
+nano-gemm-codegen,0.2.1,MIT,https://crates.io/crates/nano-gemm-codegen/0.2.1
+nano-gemm-core,0.2.1,MIT,https://crates.io/crates/nano-gemm-core/0.2.1
+nano-gemm-f32,0.2.1,MIT,https://crates.io/crates/nano-gemm-f32/0.2.1
+nano-gemm-f64,0.2.1,MIT,https://crates.io/crates/nano-gemm-f64/0.2.1
+ndshape,0.3.0,MIT OR Apache-2.0,https://crates.io/crates/ndshape/0.3.0
+npyz,0.8.4,MIT,https://crates.io/crates/npyz/0.8.4
+nu-ansi-term,0.50.3,MIT,https://crates.io/crates/nu-ansi-term/0.50.3
+num-bigint,0.4.8,MIT OR Apache-2.0,https://crates.io/crates/num-bigint/0.4.8
+num-complex,0.4.6,MIT OR Apache-2.0,https://crates.io/crates/num-complex/0.4.6
+num-integer,0.1.47,MIT OR Apache-2.0,https://crates.io/crates/num-integer/0.1.47
+num-rational,0.4.2,MIT OR Apache-2.0,https://crates.io/crates/num-rational/0.4.2
+num-traits,0.2.19,MIT OR Apache-2.0,https://crates.io/crates/num-traits/0.2.19
+num_cpus,1.17.0,MIT OR Apache-2.0,https://crates.io/crates/num_cpus/1.17.0
+objc,0.2.7,MIT,https://crates.io/crates/objc/0.2.7
+object,0.39.1,Apache-2.0 OR MIT,https://crates.io/crates/object/0.39.1
+once_cell,1.21.4,MIT OR Apache-2.0,https://crates.io/crates/once_cell/1.21.4
+ordered-float,5.0.0,MIT,https://crates.io/crates/ordered-float/5.0.0
+parking_lot,0.12.5,MIT OR Apache-2.0,https://crates.io/crates/parking_lot/0.12.5
+parking_lot_core,0.9.12,MIT OR Apache-2.0,https://crates.io/crates/parking_lot_core/0.9.12
+paste,1.0.15,MIT OR Apache-2.0,https://crates.io/crates/paste/1.0.15
+pest,2.9.7,MIT OR Apache-2.0,https://crates.io/crates/pest/2.9.7
+pest_derive,2.9.7,MIT OR Apache-2.0,https://crates.io/crates/pest_derive/2.9.7
+pest_generator,2.9.7,MIT OR Apache-2.0,https://crates.io/crates/pest_generator/2.9.7
+pest_meta,2.9.7,MIT OR Apache-2.0,https://crates.io/crates/pest_meta/2.9.7
+pest_stack_guard,1.0.1,MIT OR Apache-2.0,https://crates.io/crates/pest_stack_guard/1.0.1
+pin-project-lite,0.2.19,Apache-2.0 OR MIT,https://crates.io/crates/pin-project-lite/0.2.19
+pollster,0.4.0,Apache-2.0/MIT,https://crates.io/crates/pollster/0.4.0
+portable-atomic,1.15.0,Apache-2.0 OR MIT,https://crates.io/crates/portable-atomic/1.15.0
+portable-atomic-util,0.2.8,Apache-2.0 OR MIT,https://crates.io/crates/portable-atomic-util/0.2.8
+ppv-lite86,0.2.21,MIT OR Apache-2.0,https://crates.io/crates/ppv-lite86/0.2.21
+private-gemm-x86,0.1.22,MIT,https://crates.io/crates/private-gemm-x86/0.1.22
+proc-macro2,1.0.107,MIT OR Apache-2.0,https://crates.io/crates/proc-macro2/1.0.107
+profiling,1.0.18,MIT OR Apache-2.0,https://crates.io/crates/profiling/1.0.18
+psm,0.1.32,MIT OR Apache-2.0,https://crates.io/crates/psm/0.1.32
+pulp,0.22.3,MIT,https://crates.io/crates/pulp/0.22.3
+pulp-wasm-simd-flag,0.1.1,MIT,https://crates.io/crates/pulp-wasm-simd-flag/0.1.1
+py_literal,0.4.0,MIT OR Apache-2.0,https://crates.io/crates/py_literal/0.4.0
+pyo3,0.29.3,MIT OR Apache-2.0,https://crates.io/crates/pyo3/0.29.3
+pyo3-build-config,0.29.3,MIT OR Apache-2.0,https://crates.io/crates/pyo3-build-config/0.29.3
+pyo3-ffi,0.29.3,MIT OR Apache-2.0,https://crates.io/crates/pyo3-ffi/0.29.3
+pyo3-macros,0.29.3,MIT OR Apache-2.0,https://crates.io/crates/pyo3-macros/0.29.3
+pyo3-macros-backend,0.29.3,MIT OR Apache-2.0,https://crates.io/crates/pyo3-macros-backend/0.29.3
+qd,0.8.0,MIT,https://crates.io/crates/qd/0.8.0
+quote,1.0.47,MIT OR Apache-2.0,https://crates.io/crates/quote/1.0.47
+r-efi,5.3.0,MIT OR Apache-2.0 OR LGPL-2.1-or-later,https://crates.io/crates/r-efi/5.3.0
+rand,0.8.8,MIT OR Apache-2.0,https://crates.io/crates/rand/0.8.8
+rand,0.9.5,MIT OR Apache-2.0,https://crates.io/crates/rand/0.9.5
+rand_chacha,0.9.0,MIT OR Apache-2.0,https://crates.io/crates/rand_chacha/0.9.0
+rand_core,0.6.4,MIT OR Apache-2.0,https://crates.io/crates/rand_core/0.6.4
+rand_core,0.9.5,MIT OR Apache-2.0,https://crates.io/crates/rand_core/0.9.5
+rand_distr,0.5.1,MIT OR Apache-2.0,https://crates.io/crates/rand_distr/0.5.1
+raw-cpuid,11.6.0,MIT,https://crates.io/crates/raw-cpuid/11.6.0
+raw-window-handle,0.6.2,MIT OR Apache-2.0 OR Zlib,https://crates.io/crates/raw-window-handle/0.6.2
+rawpointer,0.2.1,MIT/Apache-2.0,https://crates.io/crates/rawpointer/0.2.1
+rayon,1.12.0,MIT OR Apache-2.0,https://crates.io/crates/rayon/1.12.0
+rayon-core,1.13.0,MIT OR Apache-2.0,https://crates.io/crates/rayon-core/1.13.0
+reborrow,0.5.5,MIT,https://crates.io/crates/reborrow/0.5.5
+redox_syscall,0.5.18,MIT,https://crates.io/crates/redox_syscall/0.5.18
+regex-automata,0.4.19,MIT OR Apache-2.0,https://crates.io/crates/regex-automata/0.4.19
+regex-syntax,0.8.12,MIT OR Apache-2.0,https://crates.io/crates/regex-syntax/0.8.12
+renderdoc-sys,1.1.0,MIT OR Apache-2.0,https://crates.io/crates/renderdoc-sys/1.1.0
+rustc-hash,1.1.0,Apache-2.0/MIT,https://crates.io/crates/rustc-hash/1.1.0
+rustversion,1.0.23,MIT OR Apache-2.0,https://crates.io/crates/rustversion/1.0.23
+safe_arch,1.2.0,Zlib OR Apache-2.0 OR MIT,https://crates.io/crates/safe_arch/1.2.0
+same-file,1.0.6,Unlicense/MIT,https://crates.io/crates/same-file/1.0.6
+scoped-tls,1.0.1,MIT/Apache-2.0,https://crates.io/crates/scoped-tls/1.0.1
+scopeguard,1.2.0,MIT OR Apache-2.0,https://crates.io/crates/scopeguard/1.2.0
+seq-macro,0.3.6,MIT OR Apache-2.0,https://crates.io/crates/seq-macro/0.3.6
+serde,1.0.230,MIT OR Apache-2.0,https://crates.io/crates/serde/1.0.230
+serde_core,1.0.230,MIT OR Apache-2.0,https://crates.io/crates/serde_core/1.0.230
+serde_derive,1.0.230,MIT OR Apache-2.0,https://crates.io/crates/serde_derive/1.0.230
+serde_json,1.0.157,MIT OR Apache-2.0,https://crates.io/crates/serde_json/1.0.157
+sharded-slab,0.1.7,MIT,https://crates.io/crates/sharded-slab/0.1.7
+shlex,2.0.1,MIT OR Apache-2.0,https://crates.io/crates/shlex/2.0.1
+simba,0.10.2,Apache-2.0,https://crates.io/crates/simba/0.10.2
+slab,0.4.12,MIT,https://crates.io/crates/slab/0.4.12
+smallvec,1.16.6,MIT OR Apache-2.0,https://crates.io/crates/smallvec/1.16.6
+spindle,0.2.6,MIT,https://crates.io/crates/spindle/0.2.6
+spirv,0.3.0+sdk-1.3.268.0,Apache-2.0,https://crates.io/crates/spirv/0.3.0+sdk-1.3.268.0
+stacker,0.1.25,MIT OR Apache-2.0,https://crates.io/crates/stacker/0.1.25
+static_assertions,1.1.0,MIT OR Apache-2.0,https://crates.io/crates/static_assertions/1.1.0
+syn,1.0.109,MIT OR Apache-2.0,https://crates.io/crates/syn/1.0.109
+syn,2.0.119,MIT OR Apache-2.0,https://crates.io/crates/syn/2.0.119
+syn,3.0.10,MIT OR Apache-2.0,https://crates.io/crates/syn/3.0.10
+sysctl,0.6.0,MIT,https://crates.io/crates/sysctl/0.6.0
+target-lexicon,0.13.6,Apache-2.0 WITH LLVM-exception,https://crates.io/crates/target-lexicon/0.13.6
+thiserror,1.0.69,MIT OR Apache-2.0,https://crates.io/crates/thiserror/1.0.69
+thiserror,2.0.21,MIT OR Apache-2.0,https://crates.io/crates/thiserror/2.0.21
+thiserror-impl,1.0.69,MIT OR Apache-2.0,https://crates.io/crates/thiserror-impl/1.0.69
+thiserror-impl,2.0.21,MIT OR Apache-2.0,https://crates.io/crates/thiserror-impl/2.0.21
+thread_local,1.1.10,MIT OR Apache-2.0,https://crates.io/crates/thread_local/1.1.10
+tracing,0.1.44,MIT,https://crates.io/crates/tracing/0.1.44
+tracing-core,0.1.37,MIT,https://crates.io/crates/tracing-core/0.1.37
+tracing-log,0.2.0,MIT,https://crates.io/crates/tracing-log/0.2.0
+tracing-subscriber,0.3.23,MIT,https://crates.io/crates/tracing-subscriber/0.3.23
+typenum,1.20.1,MIT OR Apache-2.0,https://crates.io/crates/typenum/1.20.1
+ucd-trie,0.1.8,MIT OR Apache-2.0,https://crates.io/crates/ucd-trie/0.1.8
+unicode-ident,1.0.27,(MIT OR Apache-2.0) AND Unicode-3.0,https://crates.io/crates/unicode-ident/1.0.27
+unicode-width,0.2.3,MIT OR Apache-2.0,https://crates.io/crates/unicode-width/0.2.3
+valuable,0.1.1,MIT,https://crates.io/crates/valuable/0.1.1
+version_check,0.9.5,MIT/Apache-2.0,https://crates.io/crates/version_check/0.9.5
+walkdir,2.5.1,Unlicense/MIT,https://crates.io/crates/walkdir/2.5.1
+wasip2,1.0.4+wasi-0.2.12,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,https://crates.io/crates/wasip2/1.0.4+wasi-0.2.12
+wasm-bindgen,0.2.130,MIT OR Apache-2.0,https://crates.io/crates/wasm-bindgen/0.2.130
+wasm-bindgen-macro,0.2.130,MIT OR Apache-2.0,https://crates.io/crates/wasm-bindgen-macro/0.2.130
+wasm-bindgen-macro-support,0.2.130,MIT OR Apache-2.0,https://crates.io/crates/wasm-bindgen-macro-support/0.2.130
+wasm-bindgen-shared,0.2.130,MIT OR Apache-2.0,https://crates.io/crates/wasm-bindgen-shared/0.2.130
+web-sys,0.3.107,MIT OR Apache-2.0,https://crates.io/crates/web-sys/0.3.107
+wgpu,26.0.1,MIT OR Apache-2.0,https://crates.io/crates/wgpu/26.0.1
+wgpu-core,26.0.1,MIT OR Apache-2.0,https://crates.io/crates/wgpu-core/26.0.1
+wgpu-core-deps-apple,26.0.0,MIT OR Apache-2.0,https://crates.io/crates/wgpu-core-deps-apple/26.0.0
+wgpu-core-deps-windows-linux-android,26.0.0,MIT OR Apache-2.0,https://crates.io/crates/wgpu-core-deps-windows-linux-android/26.0.0
+wgpu-hal,26.0.6,MIT OR Apache-2.0,https://crates.io/crates/wgpu-hal/26.0.6
+wgpu-types,26.0.0,MIT OR Apache-2.0,https://crates.io/crates/wgpu-types/26.0.0
+wide,1.7.1,Zlib OR Apache-2.0 OR MIT,https://crates.io/crates/wide/1.7.1
+winapi-util,0.1.11,Unlicense OR MIT,https://crates.io/crates/winapi-util/0.1.11
+windows,0.58.0,MIT OR Apache-2.0,https://crates.io/crates/windows/0.58.0
+windows-core,0.100.0,MIT OR Apache-2.0,https://crates.io/crates/windows-core/0.100.0
+windows-core,0.58.0,MIT OR Apache-2.0,https://crates.io/crates/windows-core/0.58.0
+windows-implement,0.100.0,MIT OR Apache-2.0,https://crates.io/crates/windows-implement/0.100.0
+windows-implement,0.58.0,MIT OR Apache-2.0,https://crates.io/crates/windows-implement/0.58.0
+windows-interface,0.100.0,MIT OR Apache-2.0,https://crates.io/crates/windows-interface/0.100.0
+windows-interface,0.58.0,MIT OR Apache-2.0,https://crates.io/crates/windows-interface/0.58.0
+windows-link,0.100.0,MIT OR Apache-2.0,https://crates.io/crates/windows-link/0.100.0
+windows-link,0.2.1,MIT OR Apache-2.0,https://crates.io/crates/windows-link/0.2.1
+windows-result,0.100.0,MIT OR Apache-2.0,https://crates.io/crates/windows-result/0.100.0
+windows-result,0.2.0,MIT OR Apache-2.0,https://crates.io/crates/windows-result/0.2.0
+windows-strings,0.1.0,MIT OR Apache-2.0,https://crates.io/crates/windows-strings/0.1.0
+windows-strings,0.100.0,MIT OR Apache-2.0,https://crates.io/crates/windows-strings/0.100.0
+windows-sys,0.42.0,MIT OR Apache-2.0,https://crates.io/crates/windows-sys/0.42.0
+windows-sys,0.61.2,MIT OR Apache-2.0,https://crates.io/crates/windows-sys/0.61.2
+windows-targets,0.52.6,MIT OR Apache-2.0,https://crates.io/crates/windows-targets/0.52.6
+windows_aarch64_gnullvm,0.42.2,MIT OR Apache-2.0,https://crates.io/crates/windows_aarch64_gnullvm/0.42.2
+windows_aarch64_gnullvm,0.52.6,MIT OR Apache-2.0,https://crates.io/crates/windows_aarch64_gnullvm/0.52.6
+windows_aarch64_msvc,0.42.2,MIT OR Apache-2.0,https://crates.io/crates/windows_aarch64_msvc/0.42.2
+windows_aarch64_msvc,0.52.6,MIT OR Apache-2.0,https://crates.io/crates/windows_aarch64_msvc/0.52.6
+windows_i686_gnu,0.42.2,MIT OR Apache-2.0,https://crates.io/crates/windows_i686_gnu/0.42.2
+windows_i686_gnu,0.52.6,MIT OR Apache-2.0,https://crates.io/crates/windows_i686_gnu/0.52.6
+windows_i686_gnullvm,0.52.6,MIT OR Apache-2.0,https://crates.io/crates/windows_i686_gnullvm/0.52.6
+windows_i686_msvc,0.42.2,MIT OR Apache-2.0,https://crates.io/crates/windows_i686_msvc/0.42.2
+windows_i686_msvc,0.52.6,MIT OR Apache-2.0,https://crates.io/crates/windows_i686_msvc/0.52.6
+windows_x86_64_gnu,0.42.2,MIT OR Apache-2.0,https://crates.io/crates/windows_x86_64_gnu/0.42.2
+windows_x86_64_gnu,0.52.6,MIT OR Apache-2.0,https://crates.io/crates/windows_x86_64_gnu/0.52.6
+windows_x86_64_gnullvm,0.42.2,MIT OR Apache-2.0,https://crates.io/crates/windows_x86_64_gnullvm/0.42.2
+windows_x86_64_gnullvm,0.52.6,MIT OR Apache-2.0,https://crates.io/crates/windows_x86_64_gnullvm/0.52.6
+windows_x86_64_msvc,0.42.2,MIT OR Apache-2.0,https://crates.io/crates/windows_x86_64_msvc/0.42.2
+windows_x86_64_msvc,0.52.6,MIT OR Apache-2.0,https://crates.io/crates/windows_x86_64_msvc/0.52.6
+wit-bindgen,0.57.1,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,https://crates.io/crates/wit-bindgen/0.57.1
+zerocopy,0.8.66,BSD-2-Clause OR Apache-2.0 OR MIT,https://crates.io/crates/zerocopy/0.8.66
+zerocopy-derive,0.8.66,BSD-2-Clause OR Apache-2.0 OR MIT,https://crates.io/crates/zerocopy-derive/0.8.66
+zmij,1.0.23,MIT,https://crates.io/crates/zmij/1.0.23

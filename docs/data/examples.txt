@@ -1,0 +1,14 @@
+cantilever cells=300 elapsed_ms=32 last_evaluation=13,376.36673995297457,0.0638921218698173,0.0000000004768154022177987
+mbb cells=300 elapsed_ms=49 last_evaluation=13,407.8200983916769,0.07192966192893091,0.0000000009540699128521208
+bracket cells=210 elapsed_ms=107 last_evaluation=13,588.0263080680727,0.04119189500355025,0.0000000006716973878521455
+ring cells=484 elapsed_ms=78 last_evaluation=13,171.47147542984953,0.05887231897179934,0.0000000007218213478124809
+organic combined_field_mesh_ms=19 triangles=22980
+block combined_field_mesh_ms=21 triangles=175460
+curved combined_field_mesh_ms=14 triangles=44828
+contact interval Some((0.3333333333333333, 0.5555555555555556))
+terminal path [(0, 1), (1, 2)]
+volume and compliance frontier [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[Ray { height: 0.0, slope: -0.1 }, Ray { height: -0.8, slope: -0.013333333333333336 }, Ray { height: -0.8133333333333334, slope: 0.047777777777777766 }]
+[Ray { height: 0.0, slope: 0.0 }, Ray { height: 0.0, slope: 0.0 }, Ray { height: 0.0, slope: 0.0 }]
+[Ray { height: 0.0, slope: 0.1 }, Ray { height: 0.8, slope: 0.013333333333333336 }, Ray { height: 0.8133333333333334, slope: -0.047777777777777766 }]
+corridor combined_field_mesh_ms=8 triangles=14852

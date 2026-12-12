@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<package format="1">
+  <name>GenerativeEngineering</name>
+  <description>Structured-grid elasticity, topology optimization and implicit solids</description>
+  <version>0.1.0-alpha</version>
+  <maintainer>Generative Engineering contributors</maintainer>
+  <license>MIT OR Apache-2.0</license>
+  <content><workbench><classname>GenerativeEngineeringPublic</classname><name>Generative Engineering</name></workbench></content>
+</package>

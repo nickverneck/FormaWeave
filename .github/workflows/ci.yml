@@ -1,0 +1,64 @@
+name: Engineering checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  portable:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: rustup update stable --no-self-update
+      - run: rustup default stable
+      - run: rustup component add clippy rustfmt
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - run: cargo test --workspace --locked --release
+      - run: cargo doc --workspace --no-deps --all-features --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - run: cargo build --workspace --release --locked
+      - run: cargo run --release --locked --bin ge-cli -- all
+      - run: python scripts/package.py target/release
+      - run: python scripts/binding_test.py
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup update stable --no-self-update
+      - run: cargo install cargo-deny --version 0.22.3 --locked
+      - run: cargo deny --all-features check advisories licenses sources
+      - run: python3 scripts/inventory.py --check
+      - run: python3 scripts/scope.py
+  freecad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check for compatible distro packages
+        run: |
+          sudo apt-get update
+          if apt-cache show freecad-python3 >/dev/null 2>&1; then
+            sudo apt-get install -y freecad-python3 xvfb xauth
+            module=$(find /usr/lib -name 'FreeCAD.so' -print -quit)
+            if test -n "$module"; then echo "FREECAD_LIB=$(dirname "$module")" >> "$GITHUB_ENV"; fi
+          fi
+      - if: env.FREECAD_LIB != ''
+        run: |
+          rustup update stable --no-self-update
+          cargo build --release --locked -p ge-cli -p freecad-bridge
+          python3 scripts/package.py target/release
+          PATH=/usr/bin:$PATH bash scripts/smoke.sh dist/Workbench-*.zip
+      - if: env.FREECAD_LIB == ''
+        run: echo "::notice::No supported FreeCAD module on this runner. Integration test skipped."

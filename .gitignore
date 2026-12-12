@@ -1,0 +1,15 @@
+/target/
+/dist/
+/build/
+__pycache__/
+*.pyc
+*.pyd
+*.so
+*.dll
+*.dylib
+*.zip
+*.stl
+*.3mf
+*.step
+*.FCStd
+.env*

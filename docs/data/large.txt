@@ -1,0 +1,19 @@
+NVIDIA GeForce RTX 3080 Vulkan
+100000 elements estimated storage+readback 18558754 bytes
+1 OC update, 2 solves wall=2.219458483s volume=0.4999995333763038 compliance=0.0058398060500621796 true_residual=0.000026776640529864896 stats=[[4.390847e-13, 0.0, 0.0, 9.871691e-11, 274.0, 8.894412e-8]]
+VmHWM:	  542320 kB
+250000 elements estimated storage+readback 45831394 bytes
+1 OC update, 2 solves wall=5.641266455s volume=0.5000014382320322 compliance=0.008832437917590141 true_residual=0.0001737488540829087 stats=[[3.6467346e-13, 0.0, 0.0, 9.9472805e-11, 494.0, 1.0087495e-7]]
+VmHWM:	  670464 kB
+500000 elements estimated storage+readback 90918594 bytes
+1 OC update, 2 solves wall=11.280109215s volume=0.5000000818287686 compliance=0.0057118237018585205 true_residual=0.000056278923189829317 stats=[[4.1517503e-13, 0.0, 0.0, 9.850841e-11, 474.0, 1.401231e-8]]
+VmHWM:	  729772 kB
+1000000 elements estimated storage+readback 180365794 bytes
+1 OC update, 2 solves wall=22.559284156s volume=0.49999735823951846 compliance=0.005315115209668875 true_residual=0.00004814654222364832 stats=[[3.8618932e-13, 0.0, 0.0, 9.850838e-11, 545.0, 3.624004e-9]]
+VmHWM:	 1019948 kB
+2000000 elements estimated storage+readback 358915026 bytes
+1 OC update, 2 solves wall=45.748986867s volume=0.4999969968652947 compliance=0.005241542123258114 true_residual=0.00014564868564181745 stats=[[7.1891805e-11, 1.4475329, 0.966541, 1.8170503e-8, 560.0, 1.4206061e-9]]
+VmHWM:	 1830760 kB
+5000000 elements estimated storage+readback 893761794 bytes
+1 OC update, 2 solves wall=121.263415429s volume=0.5000242848437767 compliance=0.0052241613157093525 true_residual=0.0016966635637338061 stats=[[1.00803e-8, 1.4657229, 0.98602664, 2.8723957e-6, 560.0, 4.3861415e-10]]
+VmHWM:	 3911492 kB
