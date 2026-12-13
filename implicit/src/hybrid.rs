@@ -55,3 +55,60 @@ fn panel_budget() {
     };
     assert!(f.field(0., 2., 0.) < 0. && f.field(0., 2., 5.) > 0.);
 }
+
+/// Rank rib and web alternatives using a caller-supplied compliance evaluator.
+/// Candidates exceed the manufacturing span or alignment bound => infeasible.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Layout {
+    Ribs,
+    Sheet,
+    Reinforced,
+}
+pub fn select(
+    span: f64,
+    limit: f64,
+    gauges: &[f64],
+    max_error: f64,
+    volume_price: f64,
+    solve: impl Fn(Layout, f64) -> (f64, f64, f64),
+) -> Option<(Layout, f64, f64)> {
+    let mut best = None;
+    for kind in [Layout::Ribs, Layout::Sheet, Layout::Reinforced] {
+        if kind != Layout::Ribs && span > limit {
+            continue;
+        }
+        for &g in gauges {
+            assert!(g > 0.);
+            let (work, volume, error) = solve(kind, g);
+            let score = work + volume_price * volume;
+            if score.is_finite() && error <= max_error && best.is_none_or(|(_, _, old)| score < old)
+            {
+                best = Some((kind, g, score))
+            }
+        }
+    }
+    best
+}
+/// Curved rib to sheet transition. Tangent and normal offsets are measured
+/// about the local moving spine. Width and core are semi-axes.
+pub fn flare(normal: f64, tangent: f64, t: f64, core: f64, width: f64, wall: f64) -> f64 {
+    assert!(core > 0. && width >= core && wall > 0.);
+    let u = t.clamp(0., 1.);
+    let s = u * u * (3. - 2. * u);
+    let w = core + s * (width - core);
+    let h = core + s * (0.5 * wall - core);
+    ((normal / h).hypot(tangent / w) - 1.) * h.min(w)
+}
+#[test]
+fn conversion() {
+    assert!(flare(0., 4., 0., 2., 6., 2.) > 0. && flare(0., 4., 1., 2., 6., 2.) < 0.);
+    let run = |s| {
+        select(s, 10., &[1., 2.], 1., 0.5, |k, t| {
+            (if k == Layout::Sheet { 1. } else { 4. }, t, 2. / t)
+        })
+        .unwrap()
+        .0
+    };
+    assert_eq!(run(5.), Layout::Sheet);
+    assert_eq!(run(15.), Layout::Ribs);
+}

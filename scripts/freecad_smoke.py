@@ -25,6 +25,13 @@ def check():
         gui.Selection.addSelection(block,face)
     assert abs(abs(ge.gap())-4)<1e-9
     gui.Selection.clearSelection()
+    fixed=doc.addObject("Part::Feature","Fixed")
+    fixed.Shape=Part.makeBox(4,5,1,app.Vector(0,0,8))
+    doc.recompute()
+    gui.Selection.addSelection(block)
+    gui.Selection.addSelection(fixed)
+    assert ge.travel()==[i/2 for i in range(5,18)]
+    gui.Selection.clearSelection()
     app.closeDocument(doc.Name)
     for solid in (False, True):
         obj = ge.sample(solid)

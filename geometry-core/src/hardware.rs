@@ -116,3 +116,86 @@ fn curved_motion_and_land_conflict() {
     assert_eq!(polymer_mask(&cells)[585], -1);
     assert!(d.add(&mut cells, b, Region::Land).is_err());
 }
+
+/// Imported shape handle and conservative local envelope. Dimensions and
+/// reference frames belong to the caller. No nominal hardware is inferred.
+pub struct Component<T> {
+    pub shape: T,
+    pub bounds: Bounds,
+    pub modulus: f64,
+    pub lands: Vec<Bounds>,
+    pub clearance: f64,
+    pub tolerance: f64,
+    pub motion: Vec<(V, f64)>,
+}
+impl<T> Component<T> {
+    /// Transactional rasterization. The first pose is installed. Lands describe
+    /// adjacent material to preserve in the world frame.
+    pub fn install(
+        &self,
+        domain: &Domain,
+        cells: &mut [Option<Region>],
+        steps: usize,
+    ) -> Result<(), usize> {
+        assert!(self.clearance >= 0. && self.tolerance >= 0. && !self.motion.is_empty());
+        let mut trial = cells.to_vec();
+        let p = self.motion[0];
+        let installed = sweep(self.bounds, p, p, 1)[0];
+        domain.add(
+            &mut trial,
+            installed,
+            Region::Hardware {
+                modulus: self.modulus,
+            },
+        )?;
+        let pad = V::repeat(self.clearance + self.tolerance);
+        let mut exclude = |b: Bounds| {
+            domain.add(
+                &mut trial,
+                Bounds {
+                    min: b.min - pad,
+                    max: b.max + pad,
+                },
+                Region::Clearance,
+            )
+        };
+        exclude(installed)?;
+        for positions in self.motion.windows(2) {
+            for b in sweep(self.bounds, positions[0], positions[1], steps) {
+                exclude(b)?
+            }
+        }
+        for &b in &self.lands {
+            domain.add(&mut trial, b, Region::Land)?
+        }
+        cells.copy_from_slice(&trial);
+        Ok(())
+    }
+}
+#[test]
+fn failed_component_leaves_no_partial_mask() {
+    let grid = Domain {
+        origin: V::zeros(),
+        pitch: 1.,
+        dimensions: [10; 3],
+    };
+    let mut cells = grid.blank();
+    let bounds = Bounds {
+        min: V::repeat(2.),
+        max: V::repeat(3.),
+    };
+    let mut item = Component {
+        shape: "slider",
+        bounds,
+        modulus: 100.,
+        lands: vec![bounds],
+        clearance: 0.2,
+        tolerance: 0.1,
+        motion: vec![(V::zeros(), 0.), (V::x() * 4., 0.)],
+    };
+    assert!(item.install(&grid, &mut cells, 2).is_err());
+    assert_eq!(cells, grid.blank());
+    item.lands.clear();
+    item.install(&grid, &mut cells, 2).unwrap();
+    assert_eq!(cells[226], Some(Region::Clearance));
+}

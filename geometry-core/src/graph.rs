@@ -75,3 +75,36 @@ fn local_change() {
     assert_eq!(g.cache, [None, Some(3.), None]);
     assert_eq!(g.value(2), 12.);
 }
+
+impl Graph {
+    /// Topological order makes this resumable after cancellation. Only dirty
+    /// nodes consume work. Progress callbacks receive the completed node index.
+    pub fn resume(
+        &mut self,
+        cancel: &std::sync::atomic::AtomicBool,
+        mut completed: impl FnMut(usize),
+    ) -> bool {
+        for i in 0..self.ops.len() {
+            if cancel.load(std::sync::atomic::Ordering::Relaxed) {
+                return false;
+            }
+            if self.cache[i].is_none() {
+                self.value(i);
+                completed(i);
+            }
+        }
+        true
+    }
+}
+#[test]
+fn resume_after_pause() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let mut g = Graph::default();
+    g.push(Op::Input(2.)).unwrap();
+    g.push(Op::Multiply(0, 0)).unwrap();
+    let stop = AtomicBool::new(false);
+    assert!(!g.resume(&stop, |_| stop.store(true, Ordering::Relaxed)));
+    stop.store(false, Ordering::Relaxed);
+    assert!(g.resume(&stop, |i| assert_eq!(i, 1)));
+    assert_eq!(g.value(1), 4.);
+}

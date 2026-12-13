@@ -41,12 +41,20 @@ fn main(@builtin(global_invocation_id) id:vec3u,@builtin(local_invocation_index)
    let cell=p-off(h);
    if any(cell>=n.xyz){continue;}
    let w=e[flat(cell,n.xyz)].w;
-   for(var j=0u;j<24u;j++){
-    let t=start+3u*flat(cell+off(j/3u),s)+j%3u;
-    let m=24u*j+3u*h;
-    let col=w*vec3f(k[m],k[m+1u],k[m+2u]);
-    q+=col*select(v[t].p,v[t].u,stage==1u);
-    if j/3u==h{diag[j%3u]+=col[j%3u];}
+   // Evaluate a 3x3 block per neighbor with one address calculation.
+   let base=start+3u*flat(cell,s);
+   for(var node=0u;node<8u;node++){
+    let t=base+3u*flat(off(node),s);
+    let m=72u*node+3u*h;
+    let x=w*vec3f(k[m],k[m+1u],k[m+2u]);
+    let y=w*vec3f(k[m+24u],k[m+25u],k[m+26u]);
+    let z=w*vec3f(k[m+48u],k[m+49u],k[m+50u]);
+    if stage==3u {
+     q+=x*v[t].p;q+=y*v[t+1u].p;q+=z*v[t+2u].p;
+    }else{
+     q+=x*v[t].u;q+=y*v[t+1u].u;q+=z*v[t+2u].u;
+     if node==h{diag+=vec3f(x.x,y.y,z.z);}
+    }
    }
   }
   for(var j=0u;j<3u;j++){

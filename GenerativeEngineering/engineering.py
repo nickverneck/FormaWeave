@@ -143,7 +143,7 @@ def sample(solid):
 
 def register():
     names=[]
-    for k,fn in [("Axial gap",gap),("Example planar",lambda:sample(False)),("Example solid",lambda:sample(True)),("New",create),("Support",lambda:assign("Support")),("Load",lambda:assign("Loaded")),("Optimize",lambda:G.Control.showDialog(Job(selected()))),("Surface",surface)]:
+    for k,fn in [("Joint travel",travel),("Axial gap",gap),("Example planar",lambda:sample(False)),("Example solid",lambda:sample(True)),("New",create),("Support",lambda:assign("Support")),("Load",lambda:assign("Loaded")),("Optimize",lambda:G.Control.showDialog(Job(selected()))),("Surface",surface)]:
         names.append("GEPublic_"+k)
         G.addCommand(names[-1],Command(k,fn))
     return names
@@ -174,3 +174,20 @@ def gap():
     axial=(b.CenterOfMass-a.CenterOfMass).dot(v)
     A.Console.PrintMessage(f"Signed face spacing {axial:.5f} mm, normal alignment {abs(v.dot(b.normalAt(0,0))):.8f}\n")
     return axial
+
+def travel():
+    """Sample the selected moving solid against one fixed solid along world Z."""
+    moving,fixed=G.Selection.getSelection()
+    if "TravelZ" not in moving.PropertiesList:
+        moving.addProperty("App::PropertyDistance","TravelZ","Motion")
+        moving.TravelZ=10
+    shape=moving.Shape.copy()
+    initial=shape.Placement
+    hits=[]
+    for i in range(21):
+        z=moving.TravelZ.Value*i/20
+        shape.Placement=A.Placement(A.Vector(0,0,z),A.Rotation()).multiply(initial)
+        if shape.common(fixed.Shape).Volume>1e-7:
+            hits.append(z)
+    A.Console.PrintMessage(f"Sampled overlap positions in mm {hits} (21 samples)\n")
+    return hits

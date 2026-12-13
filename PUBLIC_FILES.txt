@@ -58,6 +58,7 @@ fem/src/frame.rs
 fem/src/hierarchy.rs
 fem/src/lib.rs
 fem/src/material.rs
+fem/src/mixed.rs
 fem/src/multilevel.rs
 freecad-bridge/Cargo.toml
 freecad-bridge/src/lib.rs
@@ -87,6 +88,7 @@ scripts/check.sh
 scripts/freecad_smoke.py
 scripts/inventory.py
 scripts/package.py
+scripts/profile.py
 scripts/release.sh
 scripts/scope.py
 scripts/smoke.sh
