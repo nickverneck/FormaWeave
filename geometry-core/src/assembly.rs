@@ -38,3 +38,54 @@ fn transient() {
     assert_eq!(insertion(a, V::x() * 8., b), Some((0.25, 0.5)));
     assert!(insertion(a, V::y(), b).is_none());
 }
+
+/// Axes in the fixed frame. Travel uses model units or radians.
+pub enum Joint {
+    Slide(V),
+    Revolute { pivot: V, axis: V },
+}
+impl Joint {
+    pub fn pose(&self, travel: f64) -> super::Pose {
+        match self {
+            Self::Slide(axis) => super::Pose::new(axis.normalize() * travel, V::zeros()),
+            Self::Revolute { pivot, axis } => {
+                let r = super::na::UnitQuaternion::from_scaled_axis(axis.normalize() * travel);
+                super::Pose::from_parts((pivot - r * pivot).into(), r)
+            }
+        }
+    }
+    /// Sample both endpoints. A clear sample set does not certify continuous travel.
+    pub fn first_contact(
+        &self,
+        from: f64,
+        to: f64,
+        n: usize,
+        hit: impl Fn(super::Pose) -> bool,
+    ) -> Option<f64> {
+        assert!(n > 0);
+        (0..=n)
+            .map(|i| from + (to - from) * i as f64 / n as f64)
+            .find(|q| hit(self.pose(*q)))
+    }
+}
+/// Rigid clamp screen, positive separation unloads the entire interface.
+/// Returns remaining normal force and signed Coulomb shear margin.
+pub fn clamp(preload: f64, separation: f64, mu: f64, shear: f64) -> (f64, f64) {
+    assert!(mu >= 0. && preload >= 0.);
+    let normal = (preload - separation).max(0.);
+    (normal, mu * normal - shear.abs())
+}
+#[test]
+fn sweep_and_release() {
+    let j = Joint::Revolute {
+        pivot: V::x(),
+        axis: V::z(),
+    };
+    let hit = |p: super::Pose| p.translation.vector.x > 1.9;
+    assert_eq!(
+        j.first_contact(0., std::f64::consts::PI * 2., 4, hit),
+        j.first_contact(std::f64::consts::PI * 2., 0., 4, hit)
+    );
+    assert!(j.first_contact(0., std::f64::consts::PI, 4, hit).is_some());
+    assert_eq!(clamp(100., 40., 0.5, 32.), (60., -2.));
+}

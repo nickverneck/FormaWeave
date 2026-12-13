@@ -143,7 +143,7 @@ def sample(solid):
 
 def register():
     names=[]
-    for k,fn in [("Example planar",lambda:sample(False)),("Example solid",lambda:sample(True)),("New",create),("Support",lambda:assign("Support")),("Load",lambda:assign("Loaded")),("Optimize",lambda:G.Control.showDialog(Job(selected()))),("Surface",surface)]:
+    for k,fn in [("Axial gap",gap),("Example planar",lambda:sample(False)),("Example solid",lambda:sample(True)),("New",create),("Support",lambda:assign("Support")),("Load",lambda:assign("Loaded")),("Optimize",lambda:G.Control.showDialog(Job(selected()))),("Surface",surface)]:
         names.append("GEPublic_"+k)
         G.addCommand(names[-1],Command(k,fn))
     return names
@@ -162,3 +162,15 @@ def surface():
         m=Mesh.Mesh(path)
         if not m.CountFacets:raise ValueError("Empty isosurface")
         o.Document.addObject("Mesh::Feature","Reconstruction").Mesh=m
+
+def gap():
+    """Read signed spacing of two planar face centers along the first normal."""
+    faces=[f for item in G.Selection.getSelectionEx() for f in item.SubObjects
+           if f.ShapeType=="Face" and isinstance(f.Surface,Part.Plane)]
+    if len(faces)!=2:
+        raise ValueError("Select two planar faces")
+    a,b=faces
+    v=a.normalAt(0,0)
+    axial=(b.CenterOfMass-a.CenterOfMass).dot(v)
+    A.Console.PrintMessage(f"Signed face spacing {axial:.5f} mm, normal alignment {abs(v.dot(b.normalAt(0,0))):.8f}\n")
+    return axial

@@ -74,9 +74,39 @@ fn main() {
                     peak
                 })
                 .collect();
+            let mut keep = vec![true; edges.len()];
+            let mut gradient = vec![];
+            if let Some(g) = s.get("groups") {
+                use topology::hierarchy::*;
+                let adj = solve(&beams, &x, &springs, &f, &obs, &result.costs, weight);
+                let members: Vec<_> = edges
+                    .iter()
+                    .enumerate()
+                    .map(|(k, e)| Member {
+                        ends: [e.0, e.1],
+                        group: g[k].as_u64().unwrap() as usize,
+                        radius: e.2,
+                    })
+                    .collect();
+                let [count, length, junction, volume]: [f64; 4] =
+                    serde_json::from_value(s["penalty"].clone()).unwrap();
+                keep = simplify(
+                    &pts,
+                    &members,
+                    &adj.grad,
+                    &Penalty {
+                        count,
+                        length,
+                        junction,
+                        volume,
+                    },
+                    s["remove"].as_u64().unwrap() as usize,
+                );
+                gradient = adj.grad;
+            }
             println!(
                 "{}",
-                json!({"areas":x,"stress":stress,"history":history,"costs":result.costs,"residual":result.residual,"u":u})
+                json!({"keep":keep,"gradient":gradient,"areas":x,"stress":stress,"history":history,"costs":result.costs,"residual":result.residual,"u":u})
             );
             break;
         }

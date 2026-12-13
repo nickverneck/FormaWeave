@@ -11,3 +11,11 @@
 - freecad_bridge.run takes a JSON string and a callback receiving iteration JSON. Return a boolean. The native workbench shows stress norm and displacement magnitude from the first load. surface converts sampled density to STL in a caller-specified region. Do not run untrusted inputs in a CAD session.
 
 Use cargo doc --workspace --all-features --no-deps to browse signatures. Treat the alpha API as subject to change.
+
+## Experimental geometry and assembly
+
+Run `cargo run --release --bin canopy` in a scratch directory with the workspace manifest to write canopy.stl. The synthetic paraboloid uses four prescribed membrane energy densities. The thickness budget in `implicit::hybrid::allocate` assumes equal area patches with fixed force resultants. The example uses equal radial intervals for illustration, so the budget is a sample mean. Section merges a perforated sheet with an elliptical rib. The returned field is distance-like. Use a conservative derivative bound when pruning.
+
+`meshing::adaptive::partition` streams cubic leaves near an implicit boundary and user refinement regions. Supply a Lipschitz bound valid across the domain. It supplies no FEM coupling across unequal cells. `meshing::refined` applies bounded curvature flow on a regular grid under a movable mask. Check features after smoothing. The optional frame CLI groups array maps members to connectivity sets. Supply penalty weights in count, length, junction, volume order and an integer remove budget. Re-solve after applying the keep mask.
+
+Use nonzero joint axes in geometry_core::assembly. Joint::first_contact samples a user predicate, while hardware::sweep encloses translated Z-rotation arcs with conservative boxes. Clamp margins assume uniform Coulomb friction without compliance. For optics::plane_error use full target dimensions and slopes of the measured plane. In FreeCAD select two planar faces and run Axial gap for signed center spacing along the first normal and absolute normal alignment.

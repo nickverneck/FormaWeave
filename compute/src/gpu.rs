@@ -144,6 +144,20 @@ impl Backend {
         cg: usize,
         updates: usize,
     ) -> ResidentResult {
+        self.from_density(n, k, loads, cg, updates, &vec![0.5; n.iter().product()])
+    }
+    /// Restart at prescribed unprojected cell densities, including correction solves.
+    pub fn from_density(
+        &self,
+        n: [usize; 3],
+        k: &[f64],
+        loads: &[Vec<f64>],
+        cg: usize,
+        updates: usize,
+        rho: &[f32],
+    ) -> ResidentResult {
+        assert_eq!(rho.len(), n.iter().product::<usize>());
+        assert!(rho.iter().all(|x| (0.0..=1.0).contains(x)));
         let d = &self.device;
         let rhs = loads.len();
         let count = n.iter().product::<usize>();
@@ -158,7 +172,7 @@ impl Backend {
             .flatten()
             .flat_map(|&x| [0., 0., 0., 0., 0., x as f32])
             .collect();
-        let weights = vec![[0.5f32, 0., 0., 0.]; count];
+        let weights = rho.iter().map(|&r| [r, 0., 0., 0.]).collect::<Vec<_>>();
         let ke: Vec<_> = k.iter().map(|x| *x as f32).collect();
         let control = vec![[0f32; 6]; rhs];
         let dims = [n[0] as u32, n[1] as u32, n[2] as u32, rhs as u32];
@@ -176,6 +190,7 @@ impl Backend {
             init(bytemuck::cast_slice(&ke), storage),
             init(bytemuck::cast_slice(&control), storage),
             init(bytemuck::cast_slice(&dims), BufferUsages::UNIFORM),
+            init(&vec![0u8; 8 * rhs * nd.div_ceil(128).min(4096)], storage),
         ];
         let size = bufs[0].size() + bufs[1].size() + bufs[3].size();
         let read = d.create_buffer(&BufferDescriptor {
@@ -186,7 +201,7 @@ impl Backend {
         });
         let layout = d.create_bind_group_layout(&BindGroupLayoutDescriptor {
             label: None,
-            entries: &(0..5)
+            entries: &(0..6)
                 .map(|binding| BindGroupLayoutEntry {
                     binding,
                     visibility: ShaderStages::COMPUTE,
@@ -210,7 +225,7 @@ impl Backend {
             bind_group_layouts: &[&layout],
             push_constant_ranges: &[],
         });
-        let pipes: Vec<_> = (0..12)
+        let pipes: Vec<_> = (0..14)
             .map(|i| {
                 d.create_compute_pipeline(&ComputePipelineDescriptor {
                     label: None,
@@ -242,6 +257,10 @@ impl Backend {
             let mut pass = enc.begin_compute_pass(&Default::default());
             pass.set_bind_group(0, &bind, &[]);
             let mut run = |i: usize| {
+                if matches!(i, 2 | 4 | 6) {
+                    pass.set_pipeline(&pipes[if i == 4 { 13 } else { 12 }]);
+                    pass.dispatch_workgroups(nd.div_ceil(128).min(4096) as u32, rhs as u32, 1);
+                }
                 pass.set_pipeline(&pipes[i]);
                 let nx = match i {
                     2 | 4 | 6 | 10 => 1,

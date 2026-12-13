@@ -8,6 +8,7 @@ edition.workspace=true
 [dependencies]
 topology={path="../topology"}
 meshing={path="../meshing"}
+implicit={path="../implicit"}
 lattice={path="../lattice"}
 optics={path="../optics",optional=true}
 serde_json="1"
@@ -46,3 +47,6 @@ required-features=["advanced"]
 [[bin]]
 name="linkage"
 required-features=["advanced"]
+[[bin]]
+name="refine"
+required-features=["gpu","experimental"]

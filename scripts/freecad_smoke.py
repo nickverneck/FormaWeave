@@ -16,6 +16,16 @@ def check():
     gui.activateWorkbench('GenerativeEngineeringPublic')
     import engineering as ge
     import freecad_bridge as backend
+    import Part
+    doc=app.newDocument()
+    block=doc.addObject("Part::Feature","Calibration")
+    block.Shape=Part.makeBox(4,5,6)
+    doc.recompute()
+    for face in ["Face1","Face2"]:
+        gui.Selection.addSelection(block,face)
+    assert abs(abs(ge.gap())-4)<1e-9
+    gui.Selection.clearSelection()
+    app.closeDocument(doc.Name)
     for solid in (False, True):
         obj = ge.sample(solid)
         obj.Iterations = 3

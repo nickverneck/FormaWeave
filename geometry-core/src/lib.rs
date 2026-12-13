@@ -9,3 +9,4 @@ pub fn segment(p: V, a: V, b: V) -> (f64, f64) {
 }
 pub mod assembly;
 pub mod graph;
+pub mod hardware;

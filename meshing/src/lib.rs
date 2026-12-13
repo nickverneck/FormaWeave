@@ -7,6 +7,18 @@ pub fn mesh(
     h: f64,
     sample: impl Fn([usize; 3], [f64; 3]) -> f64 + Sync,
 ) -> SurfaceNetsBuffer {
+    refined(n, origin, h, sample, 0, |_| false)
+}
+/// Explicit mean curvature speed |grad phi| div(normal), with a frozen mask and
+/// displacement cap in field units. Requires a distance-like input in world units.
+pub fn refined(
+    n: [u32; 3],
+    origin: [f64; 3],
+    h: f64,
+    sample: impl Fn([usize; 3], [f64; 3]) -> f64 + Sync,
+    steps: usize,
+    free: impl Fn([f64; 3]) -> bool + Sync,
+) -> SurfaceNetsBuffer {
     let mut values: Vec<f32> = (0..n.iter().product::<u32>())
         .into_par_iter()
         .map(|i| {
@@ -18,6 +30,48 @@ pub fn mesh(
     // exterior sample monotonically, so an earlier fix cannot oscillate.
     let x = n[0] as usize;
     let xy = x * n[1] as usize;
+    if steps > 0 {
+        let active: Vec<_> = values
+            .par_iter()
+            .enumerate()
+            .filter_map(|(i, v)| {
+                let a = [i % x, i / x % n[1] as usize, i / xy];
+                (v.abs() < 2. * h as f32
+                    && (0..3).all(|j| a[j] > 0 && a[j] + 1 < n[j] as usize)
+                    && free(std::array::from_fn(|j| origin[j] + h * a[j] as f64)))
+                .then_some((i, *v))
+            })
+            .collect();
+        for _ in 0..steps {
+            let next: Vec<_> = active
+                .par_iter()
+                .map(|&(i, base)| {
+                    let u = values[i];
+                    let d = [1, x, xy];
+                    let g = d.map(|a| (values[i + a] - values[i - a]) * 0.5);
+                    let norm = g.iter().map(|q| q * q).sum::<f32>() + 1e-10;
+                    let mut speed = 0.;
+                    for j in 0..3 {
+                        let a = d[j];
+                        speed +=
+                            (values[i + a] + values[i - a] - 2. * u) * (1. - g[j] * g[j] / norm);
+                        for k in 0..j {
+                            let b = d[k];
+                            speed -= 0.5 * g[j] * g[k] / norm
+                                * (values[i + a + b] + values[i - a - b]
+                                    - values[i + a - b]
+                                    - values[i - a + b]);
+                        }
+                    }
+                    let cap = h as f32 * 0.42;
+                    (u + 0.14 * speed).clamp(base - cap, base + cap)
+                })
+                .collect();
+            for (&(i, _), v) in active.iter().zip(next) {
+                values[i] = v
+            }
+        }
+    }
     loop {
         let mut count = 0;
         for i in 0..values.len() - xy - x - 1 {
@@ -71,3 +125,29 @@ pub fn stl(m: &SurfaceNetsBuffer, path: &str) -> std::io::Result<()> {
 }
 pub mod thinning;
 pub mod voxel;
+#[test]
+fn curvature_reduces_convex_radius_and_preserves_frozen_samples() {
+    let surface = |steps, free: bool| {
+        refined(
+            [32; 3],
+            [-16.; 3],
+            1.,
+            |_, p| p[0].hypot(p[1]).hypot(p[2]) - 8.,
+            steps,
+            |_| free,
+        )
+    };
+    let a = surface(0, true);
+    let b = surface(4, true);
+    let c = surface(4, false);
+    assert_eq!(a.positions, c.positions);
+    let mean = |m: &SurfaceNetsBuffer| {
+        m.positions
+            .iter()
+            .map(|p| p[0].hypot(p[1]).hypot(p[2]))
+            .sum::<f32>()
+            / m.positions.len() as f32
+    };
+    assert!(mean(&a) > mean(&b) && mean(&b) > 7.5);
+}
+pub mod adaptive;

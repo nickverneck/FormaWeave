@@ -513,6 +513,7 @@ version = "0.1.0-alpha"
 dependencies = [
  "compute",
  "geometry-core",
+ "implicit",
  "lattice",
  "meshing",
  "optics",

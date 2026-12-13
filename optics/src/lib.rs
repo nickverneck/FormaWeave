@@ -80,3 +80,17 @@ fn collimation() {
     assert_eq!(conjugate(50., 100.), (100., -1.));
 }
 pub mod keepout;
+
+/// Center defocus and worst absolute corner defocus on a rectangular target.
+/// Slopes are fitted plane coefficients dz/dx and dz/dy in the datum frame.
+pub fn plane_error(register: f64, measured: f64, slopes: [f64; 2], size: [f64; 2]) -> (f64, f64) {
+    let center = measured - register;
+    (
+        center,
+        center.abs() + 0.5 * (slopes[0].abs() * size[0] + slopes[1].abs() * size[1]),
+    )
+}
+#[test]
+fn plane_tilt() {
+    assert_eq!(plane_error(10., 9., [0.125, -0.25], [8., 4.]), (-1., 2.));
+}

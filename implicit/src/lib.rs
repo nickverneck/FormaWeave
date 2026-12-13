@@ -113,3 +113,4 @@ pub fn tapered_contact(p: V, axes: V, exponent: f64) -> (f64, f64) {
     let arc = angle * (axes.y + 4. * speed(angle / 2.) + speed(angle)) / 6.;
     ((q.y * q.y + q.z * q.z + taper).sqrt() - 1., arc)
 }
+pub mod hybrid;

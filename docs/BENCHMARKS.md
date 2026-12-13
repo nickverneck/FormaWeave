@@ -29,3 +29,9 @@ Run bash scripts/bench.sh for the CPU cases. BACKEND=vulkan adds hardware tests.
 | 5,000,000 | 121.26 | 1.70e−3 |
 
 **All six failed the independent 1e−5 residual criterion.** Recursive f32 residuals can drift, and some solves hit the iteration limit. Use a verified CPU solution for final assessment. Reliable residual replacement, higher precision reductions and stronger preconditioning need testing before any production claim.
+
+### Tiled reduction experiment
+
+Run `cargo run --release --features vulkan,experimental --bin refine -- largest` with ample RAM and VRAM. One Linux RTX 3080 Vulkan run on 200 × 250 × 100 unit bricks took 37.20 s through the resident update and 74.87 s total including verification and correction, versus 247.10 s total with the previous single-workgroup reductions. Both used 560 solver slots per equilibrium, one OC update and 1100 correction slots. Timing begins with grid construction after adapter connection. This single comparison includes transfers. The tiled shader uses up to 4096 partial groups per RHS and compensated sequential sums before tree reductions.
+
+The host f64 true residual was 1.91e-3 before correction and 5.76e-6 after (target below 1e-5, unit RHS). A normalized residual restarts the f32 device solver at fixed densities with host f64 displacement accumulation. Only the final equilibrium gets corrected. The 432-element relative displacement difference against CPU f64 was 9.06e-11. The 100000-element run took 0.966 s including correction. This measures one update, with no claim about design convergence, full-size sensitivity accuracy or Metal performance.

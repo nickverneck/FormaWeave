@@ -7,6 +7,7 @@ struct Cell {rho:f32,w:f32,dc:f32,grad:f32}
 @group(0) @binding(2) var<storage,read> k:array<f32>;
 @group(0) @binding(3) var<storage,read_write> c:array<Control>;
 @group(0) @binding(4) var<uniform> n:vec4u;
+@group(0) @binding(5) var<storage,read_write> tiles:array<vec2f>;
 override stage:u32=0u;
 var<workgroup> tmp:array<vec2f,128>;
 fn sum(x:vec2f,l:u32)->vec2f{
@@ -53,11 +54,22 @@ fn main(@builtin(global_invocation_id) id:vec3u,@builtin(local_invocation_index)
    if stage==1u{v[t].inv=1./diag[j];v[t].r=v[t].f-q[j];}
    else{v[t].ap=q[j];}
   }
- }else if stage==2u || stage==4u || stage==6u{
-  var partial=vec2f(0.);
-  for(var j=l;j<nd;j+=128u){
+ }else if stage==12u || stage==13u {
+  let count=min(4096u,(nd+127u)/128u);
+  var partial=vec2f(0.);var err=vec2f(0.);
+  for(var j=a;j<nd;j+=128u*count){
    let d=v[start+j];
-   partial+=select(vec2f(d.r*d.r*d.inv,d.r*d.r),vec2f(d.p*d.ap,d.f*d.f),stage==4u);
+   let term=select(vec2f(d.r*d.r*d.inv,d.r*d.r),vec2f(d.p*d.ap,d.f*d.f),stage==13u)-err;
+   let next=partial+term;err=(next-partial)-term;partial=next;
+  }
+  let pair=sum(partial,l);
+  if l==0u{tiles[b*count+a/128u]=pair;}
+ }else if stage==2u || stage==4u || stage==6u{
+  let count=min(4096u,(nd+127u)/128u);
+  var partial=vec2f(0.);var err=vec2f(0.);
+  for(var j=l;j<count;j+=128u){
+   let term=tiles[b*count+j]-err;
+   let next=partial+term;err=(next-partial)-term;partial=next;
   }
   let dots=sum(partial,l);
   if l==0u{
