@@ -31,6 +31,8 @@ def check():
     gui.Selection.addSelection(block)
     gui.Selection.addSelection(fixed)
     assert ge.travel()==[i/2 for i in range(5,18)]
+    margins=ge.tolerance()
+    assert abs(margins[0][1]-1.9)<1e-8 and margins[12][2]
     gui.Selection.clearSelection()
     app.closeDocument(doc.Name)
     for solid in (False, True):

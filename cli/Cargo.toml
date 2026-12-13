@@ -50,3 +50,7 @@ required-features=["advanced"]
 [[bin]]
 name="refine"
 required-features=["gpu","experimental"]
+
+[[bin]]
+name="compact"
+required-features=["gpu","experimental"]

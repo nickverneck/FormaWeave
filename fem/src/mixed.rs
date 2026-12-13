@@ -126,3 +126,48 @@ fn eccentric_force_and_slip() {
     assert_eq!((r.shear, r.pressure, r.slip), (-5., 2., 0.875));
     assert_eq!(s.step(1., 1., r.slip).force, 0.);
 }
+
+/// Galerkin projection of an affine operator. Snapshots must be independent
+/// and satisfy homogeneous essential boundary conditions.
+pub struct Reduced {
+    pub terms: Vec<Matrix<f64>>,
+    pub load: Vector,
+}
+impl Reduced {
+    pub fn project(
+        basis: &Matrix<f64>,
+        f: &Vector,
+        n: usize,
+        mut apply: impl FnMut(usize, &Vector) -> Vector,
+    ) -> Self {
+        let terms = (0..n)
+            .map(|j| {
+                let cols: Vec<_> = basis
+                    .column_iter()
+                    .map(|u| apply(j, &u.into_owned()))
+                    .collect();
+                basis.transpose() * Matrix::from_columns(&cols)
+            })
+            .collect();
+        Self {
+            terms,
+            load: basis.transpose() * f,
+        }
+    }
+    pub fn compliance(&self, c: &[f64]) -> Option<f64> {
+        assert_eq!(c.len(), self.terms.len());
+        let k = self
+            .terms
+            .iter()
+            .zip(c)
+            .map(|(a, &s)| a * s)
+            .reduce(|a, b| a + b)?;
+        Some(self.load.dot(&k.cholesky()?.solve(&self.load)))
+    }
+}
+#[test]
+fn reduced_exact() {
+    let f = Vector::from_vec(vec![1., 1.]);
+    let m = Reduced::project(&Matrix::identity(2, 2), &f, 1, |_, u| u * 2.);
+    assert_eq!(m.compliance(&[2.]), Some(0.5));
+}

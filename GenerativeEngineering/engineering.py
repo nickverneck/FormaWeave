@@ -143,7 +143,7 @@ def sample(solid):
 
 def register():
     names=[]
-    for k,fn in [("Joint travel",travel),("Axial gap",gap),("Example planar",lambda:sample(False)),("Example solid",lambda:sample(True)),("New",create),("Support",lambda:assign("Support")),("Load",lambda:assign("Loaded")),("Optimize",lambda:G.Control.showDialog(Job(selected()))),("Surface",surface)]:
+    for k,fn in [("Travel tolerance",tolerance),("Joint travel",travel),("Axial gap",gap),("Example planar",lambda:sample(False)),("Example solid",lambda:sample(True)),("New",create),("Support",lambda:assign("Support")),("Load",lambda:assign("Loaded")),("Optimize",lambda:G.Control.showDialog(Job(selected()))),("Surface",surface)]:
         names.append("GEPublic_"+k)
         G.addCommand(names[-1],Command(k,fn))
     return names
@@ -191,3 +191,27 @@ def travel():
             hits.append(z)
     A.Console.PrintMessage(f"Sampled overlap positions in mm {hits} (21 samples)\n")
     return hits
+
+def tolerance():
+    """Signed clearance samples. Negative values flag volumetric overlap."""
+    moving,fixed=G.Selection.getSelection()
+    if "ClearanceBudget" not in moving.PropertiesList:
+        moving.addProperty("App::PropertyLength","ClearanceBudget","Motion")
+        moving.ClearanceBudget=0.1
+    if "TravelZ" not in moving.PropertiesList:
+        moving.addProperty("App::PropertyDistance","TravelZ","Motion")
+        moving.TravelZ=10
+    if "MarginSamples" not in moving.PropertiesList:
+        moving.addProperty("App::PropertyString","MarginSamples","Motion")
+    q=moving.Shape.copy()
+    start=q.Placement
+    samples=[]
+    for i in range(41):
+        z=moving.TravelZ.Value*i/40
+        q.Placement=A.Placement(A.Vector(0,0,z),A.Rotation()).multiply(start)
+        overlap=q.common(fixed.Shape).Volume>1e-7
+        distance=0 if overlap else q.distToShape(fixed.Shape)[0]
+        samples.append([z,distance-moving.ClearanceBudget.Value,overlap])
+    moving.MarginSamples=json.dumps(samples)
+    A.Console.PrintMessage(f"Sampled clearance violations {sum(m<0 or hit for _,m,hit in samples)} / 41\n")
+    return samples

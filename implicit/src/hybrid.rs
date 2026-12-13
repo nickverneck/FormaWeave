@@ -112,3 +112,52 @@ fn conversion() {
     assert_eq!(run(5.), Layout::Sheet);
     assert_eq!(run(15.), Layout::Ribs);
 }
+
+/// Derivatives of smooth union with respect to its two fields and blend size.
+pub fn partials(a: f64, b: f64, k: f64) -> [f64; 3] {
+    assert!(k > 0.);
+    let h = (0.5 + 0.5 * (b - a) / k).clamp(0., 1.);
+    [h, 1. - h, -h * (1. - h)]
+}
+/// Sphere field derivatives for center coordinates and radius, away from the center.
+pub fn sphere_partials(p: super::V, center: super::V) -> Option<[f64; 4]> {
+    let v = (center - p).try_normalize(1e-12)?;
+    Some([v.x, v.y, v.z, -1.])
+}
+#[test]
+fn differences() {
+    let vars = [0.2, 0.4, 0.6];
+    let eval = |[a, b, k]: [f64; 3]| union(a, b, k);
+    for (i, v) in partials(vars[0], vars[1], vars[2]).iter().enumerate() {
+        let mut p = vars;
+        p[i] += 1e-6;
+        let mut n = vars;
+        n[i] -= 1e-6;
+        assert!(((eval(p) - eval(n)) / 2e-6 - v).abs() < 1e-7);
+    }
+}
+
+/// Parabolic mid-surface patch in local coordinates, with an algebraic
+/// (not Euclidean) transverse field and derivatives wrt curvature and gauge.
+pub fn patch(z: f64, r2: f64, curvature: f64, gauge: f64) -> (f64, [f64; 2]) {
+    assert!(gauge > 0. && r2 >= 0.);
+    let d = z - curvature * r2 * 0.5;
+    (
+        d.abs() - gauge * 0.5,
+        [if d == 0. { 0. } else { -0.5 * r2 * d.signum() }, -0.5],
+    )
+}
+#[test]
+fn patch_derivatives() {
+    let (_, g) = patch(1., 4., 0.2, 1.);
+    let h = 1e-6;
+    let slope = (patch(1., 4., 0.2 + h, 1.).0 - patch(1., 4., 0.2 - h, 1.).0) / (2. * h);
+    assert!((g[0] - slope).abs() < 1e-8);
+    let v = super::V::new(2., 3., 1.);
+    let normal = sphere_partials(v, super::V::zeros()).unwrap();
+    assert!(
+        (normal[0] - ((v - super::V::x() * h).norm() - (v + super::V::x() * h).norm()) / (2. * h))
+            .abs()
+            < 1e-8
+    );
+}

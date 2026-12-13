@@ -235,3 +235,4 @@ pub fn pareto(costs: &[[f64; 2]]) -> Vec<usize> {
         .map(|(i, _)| i)
         .collect()
 }
+pub mod fidelity;

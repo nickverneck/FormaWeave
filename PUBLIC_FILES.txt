@@ -20,6 +20,8 @@ SECURITY.md
 THIRD_PARTY.md
 cli/Cargo.toml
 cli/src/bin/canopy.rs
+cli/src/bin/compact.rs
+cli/src/bin/fidelity.rs
 cli/src/bin/fields.rs
 cli/src/bin/frame.rs
 cli/src/bin/large.rs
@@ -28,9 +30,11 @@ cli/src/bin/mg.rs
 cli/src/bin/refine.rs
 cli/src/bin/resident.rs
 cli/src/bin/scale.rs
+cli/src/bin/sections.rs
 cli/src/main.rs
 cli/tests/public.rs
 compute/Cargo.toml
+compute/src/compact.wgsl
 compute/src/gpu.rs
 compute/src/h8.wgsl
 compute/src/lib.rs
@@ -93,6 +97,7 @@ scripts/release.sh
 scripts/scope.py
 scripts/smoke.sh
 topology/Cargo.toml
+topology/src/fidelity.rs
 topology/src/lib.rs
 validation/Cargo.toml
 validation/src/lib.rs

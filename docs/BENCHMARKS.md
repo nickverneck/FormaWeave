@@ -41,3 +41,24 @@ The host f64 true residual was 1.91e-3 before correction and 5.76e-6 after (targ
 The updated shader accesses a three-component block per neighboring node and omits diagonal evaluation in repeated products. Build with `cargo build --release --locked --features vulkan,experimental --bin refine`, then run `python scripts/profile.py` on Linux with an NVIDIA device at index zero. The profiler samples whole-device memory at roughly half-second intervals. Background allocations count and short peaks may be missed.
 
 One RTX 3080 Vulkan run at the same five-million-cell settings took 27.076 s through the resident update, 28.697 s through the failing 1.879e-3 host check and 55.141 s through correction at 5.901e-6. Adapter memory rose from 1223 to a sampled 1688 MiB, child peak RSS was 4390984 KiB. The small reference relative displacement error was 1.42e-10. The 30 s end-to-end target remains open. Overlapping development runs took 87.69 s with the older shader and 66.56 s with the new shader. Do not infer a controlled speedup from these runs. The correction still crosses the host boundary.
+
+### End-to-end fidelity comparison
+
+Run `cargo run --release --locked --bin fidelity`. Five local runs on Linux Ryzen 7 2700X, stable Cargo 1.95, f64. Each workflow includes model construction, training if any, candidate scoring and verification. Minimize unit transverse load compliance by splitting a fixed modulus budget between two halves of a cantilever. The common fine model has 256 Hex8 cells. The reference enumerates 25 allocations. Screening workflows check three shortlisted designs, with training solves also eligible. The managed workflow evaluates a continuous trust region and retains its best verified candidate.
+
+|Method|Median seconds|Fine solves|Allocation|Verified compliance|
+|---|---:|---:|---:|---:|
+|Fine enumeration|0.358155|25|0.70|0.430423654|
+|Coarse to fine|0.062209|3|0.70|0.430423654|
+|Frame and brick|0.038524|3|0.75|0.433506185|
+|Managed levels|0.165723|11|0.70|0.430423654|
+|Reduced basis|0.077853|6|0.70|0.430423654|
+|Quadratic|0.090817|6|0.70|0.430423654|
+
+The mixed result loses 0.716% and is excluded from equal-quality comparisons. Direct solve residuals below 1e-11. This small affine family does not establish generalization or convergence to continuum physics. No adaptive FEM timing.
+
+### Compact GPU operator
+
+Run `cargo run --release --locked --features vulkan,experimental --bin compact`. Occupied regular cells are ordered by two brick keys, with sparse coordinate lookup on the host and compact node and incidence tables on the GPU. Timed averages include one final copy and synchronization per 60 applications after warmup. RTX 3080 Vulkan f32 vs CPU f64. At 32 cubed, 6697 active cells, uniform 31.77 microseconds and compact 35.10. At 64 cubed, 27721 active cells, uniform 111.98 and compact 47.03. Relative errors below 7.1e-8. Compact connectivity used 530016 and 2173536 bytes. Compact setup plus batch took 25.5 and 26.8 ms. These are unconstrained stiffness applications with zero input on one boundary, including reactions. No sparse CG loop, coarse-fine interfaces or Metal execution. The reference harness allocates the dense model independently.
+
+The unchanged dense profile.py repeat took 53.828 s through correction (5.901e-6), including 26.571 s through resident update. True residual before correction was 1.879e-3. Peak child RSS 4352300 KiB, device-wide sampled memory 1124 to 1590 MiB. The 30 s goal remains open.

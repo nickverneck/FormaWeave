@@ -90,10 +90,30 @@ impl Backend {
                 usage: BufferUsages::UNIFORM,
             }),
         ];
+        self.product(&self.pipe, &bufs, u.len(), runs)
+    }
+    fn product(
+        &self,
+        pipe: &ComputePipeline,
+        bufs: &[Buffer],
+        length: usize,
+        runs: usize,
+    ) -> (Vec<f32>, f64) {
+        assert!(runs > 0);
+        let d = &self.device;
+        let sz = length as u64 * 4;
+        let empty = |usage| {
+            d.create_buffer(&BufferDescriptor {
+                label: None,
+                size: sz,
+                usage,
+                mapped_at_creation: false,
+            })
+        };
         let staging = empty(BufferUsages::COPY_DST | BufferUsages::MAP_READ);
         let bind = d.create_bind_group(&BindGroupDescriptor {
             label: None,
-            layout: &self.pipe.get_bind_group_layout(0),
+            layout: &pipe.get_bind_group_layout(0),
             entries: &bufs
                 .iter()
                 .enumerate()
@@ -107,10 +127,10 @@ impl Backend {
             let mut enc = d.create_command_encoder(&Default::default());
             {
                 let mut pass = enc.begin_compute_pass(&Default::default());
-                pass.set_pipeline(&self.pipe);
+                pass.set_pipeline(pipe);
                 pass.set_bind_group(0, &bind, &[]);
                 for _ in 0..reps {
-                    pass.dispatch_workgroups((u.len() as u32 / 3).div_ceil(128), 1, 1)
+                    pass.dispatch_workgroups((length as u32 / 3).div_ceil(128), 1, 1)
                 }
             }
             enc.copy_buffer_to_buffer(&bufs[3], 0, &staging, 0, sz);
@@ -323,5 +343,88 @@ impl Backend {
             cells: bytemuck::cast_slice(cells).to_vec(),
             stats: bytemuck::cast_slice(stats).to_vec(),
         }
+    }
+}
+
+/// Regular Hex8 cells, grouped by coarse then fine brick. No dense index table.
+pub struct Active {
+    pub coordinates: Vec<[u32; 3]>,
+    nodes: Vec<[u32; 8]>,
+    incident: Vec<[u32; 8]>,
+    weights: Vec<f32>,
+}
+impl Active {
+    pub fn new(mut cells: Vec<([u32; 3], f32)>) -> Self {
+        use std::collections::BTreeMap;
+        assert!(!cells.is_empty() && cells.len() < u32::MAX as usize);
+        cells.sort_by_key(|(p, _)| (p.map(|a| a >> 5), p.map(|a| a >> 2), *p));
+        let mut ids = BTreeMap::new();
+        let mut a = Self {
+            coordinates: vec![],
+            nodes: vec![],
+            incident: vec![],
+            weights: vec![],
+        };
+        for (i, (p, w)) in cells.into_iter().enumerate() {
+            assert!(w.is_finite() && w > 0.);
+            let mut row = [0; 8];
+            for (j, out) in row.iter_mut().enumerate() {
+                let q = std::array::from_fn(|k| p[k].checked_add(((j >> k) & 1) as u32).unwrap());
+                let id = *ids.entry(q).or_insert_with(|| {
+                    a.coordinates.push(q);
+                    a.incident.push([0; 8]);
+                    a.coordinates.len() - 1
+                });
+                assert_eq!(a.incident[id][j], 0, "duplicate cell");
+                a.incident[id][j] = i as u32 + 1;
+                *out = u32::try_from(id).unwrap();
+            }
+            a.nodes.push(row);
+            a.weights.push(w);
+        }
+        a
+    }
+    pub fn connectivity_bytes(&self) -> usize {
+        32 * (self.nodes.len() + self.incident.len())
+    }
+}
+impl Backend {
+    pub fn compact(&self, a: &Active, u: &[f32], k: &[f32], runs: usize) -> (Vec<f32>, f64) {
+        assert_eq!(u.len(), 3 * a.coordinates.len());
+        assert_eq!(k.len(), 576);
+        let d = &self.device;
+        let module = d.create_shader_module(ShaderModuleDescriptor {
+            label: None,
+            source: ShaderSource::Wgsl(include_str!("compact.wgsl").into()),
+        });
+        let pipe = d.create_compute_pipeline(&ComputePipelineDescriptor {
+            label: None,
+            layout: None,
+            module: &module,
+            entry_point: Some("main"),
+            compilation_options: Default::default(),
+            cache: None,
+        });
+        let init = |contents: &[u8]| {
+            d.create_buffer_init(&util::BufferInitDescriptor {
+                label: None,
+                contents,
+                usage: BufferUsages::STORAGE,
+            })
+        };
+        let bufs = [
+            init(bytemuck::cast_slice(u)),
+            init(bytemuck::cast_slice(&a.weights)),
+            init(bytemuck::cast_slice(k)),
+            d.create_buffer(&BufferDescriptor {
+                label: None,
+                size: std::mem::size_of_val(u) as u64,
+                usage: BufferUsages::STORAGE | BufferUsages::COPY_SRC,
+                mapped_at_creation: false,
+            }),
+            init(bytemuck::cast_slice(&a.nodes)),
+            init(bytemuck::cast_slice(&a.incident)),
+        ];
+        self.product(&pipe, &bufs, u.len(), runs)
     }
 }
